@@ -3,12 +3,13 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { createClient } from '@/lib/supabase/client'
+import { createClient, isSupabaseConfigured } from '@/lib/supabase/client'
 
 export default function LoginPage() {
   const t = useTranslations('auth')
   const router = useRouter()
   const supabase = createClient()
+  const isDemoMode = !isSupabaseConfigured()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -142,6 +143,29 @@ export default function LoginPage() {
                     : t('magicLink')}
               </button>
             </form>
+
+            {/* Demo mode bypass */}
+            {isDemoMode && (
+              <div className="mt-6">
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-gray-700" />
+                  </div>
+                  <div className="relative flex justify-center text-xs">
+                    <span className="bg-regen-dark px-2 text-gray-500">Demo Mode</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    router.push('/')
+                  }}
+                  className="mt-4 w-full rounded-lg border border-regen-green/50 px-4 py-2.5 text-sm font-medium text-regen-green hover:bg-regen-green/10 transition-colors"
+                >
+                  Enter Demo Mode (No Supabase configured)
+                </button>
+              </div>
+            )}
 
             {/* Toggle auth mode */}
             <div className="mt-6 text-center">
